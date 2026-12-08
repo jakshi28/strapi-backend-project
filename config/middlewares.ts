@@ -1,9 +1,10 @@
 import type { Core } from '@strapi/strapi';
 
 export default ({ env }: Core.Config.Shared.ConfigParams) => {
-  const frontendUrl =
-    env('FRONTEND_URL', 'http://localhost:5173').trim().replace(/\/+$/, '') ||
-    'http://localhost:5173';
+  const origins = [
+    'http://localhost:5173/',
+    'https://strapi-backend-project-production.up.railway.app/',
+  ].map((url) => url.trim().replace(/\/+$/, ''));
 
   return [
     'strapi::logger',
@@ -12,7 +13,7 @@ export default ({ env }: Core.Config.Shared.ConfigParams) => {
     {
       name: 'strapi::cors',
       config: {
-        origin: [frontendUrl],
+        origin: origins,
       },
     },
     'strapi::poweredBy',
