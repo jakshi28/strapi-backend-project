@@ -1,10 +1,32 @@
 import type { Core } from '@strapi/strapi';
 
 export default ({ env }: Core.Config.Shared.ConfigParams) => {
-  const appKeys = env.array('APP_KEYS');
-  console.info(
-    `[Strapi config] APP_KEYS defined: ${process.env.APP_KEYS !== undefined}; parsed key count: ${appKeys?.length ?? 0}`
-  );
+  const rawAppKeys = env('APP_KEYS', '').trim();
+  const quote = rawAppKeys[0];
+  const hasWrappedList =
+    (quote === '"' || quote === "'") &&
+    rawAppKeys.endsWith(quote) &&
+    !rawAppKeys.slice(1, -1).includes(quote);
+  const keyList = hasWrappedList ? rawAppKeys.slice(1, -1) : rawAppKeys;
+  const appKeys = keyList
+    .split(/[,\r\n]+/)
+    .map((value) => {
+      const trimmed = value.trim();
+      const keyQuote = trimmed[0];
+
+      if ((keyQuote === '"' || keyQuote === "'") && trimmed.endsWith(keyQuote)) {
+        return trimmed.slice(1, -1).trim();
+      }
+
+      return trimmed;
+    })
+    .filter((key) => key.length > 0);
+
+  if (appKeys.length === 0) {
+    throw new Error(
+      'APP_KEYS environment variable is missing or empty. Set it on the Strapi service in Railway as one line of comma-separated keys, with no quotes.'
+    );
+  }
 
   return {
     host: env('HOST', '0.0.0.0'),
