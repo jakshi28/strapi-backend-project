@@ -22,7 +22,9 @@ export default ({ env }: Core.Config.Shared.ConfigParams) => {
     })
     .filter((key) => key.length > 0);
 
-  if (appKeys.length === 0) {
+  const isStarting = process.argv.includes('start');
+
+  if (appKeys.length === 0 && isStarting) {
     throw new Error(
       'APP_KEYS environment variable is missing or empty. Set it on the Strapi service in Railway as one line of comma-separated keys, with no quotes.'
     );
@@ -32,7 +34,7 @@ export default ({ env }: Core.Config.Shared.ConfigParams) => {
     host: env('HOST', '0.0.0.0'),
     port: env.int('PORT', 1337),
     app: {
-      keys: appKeys,
+      keys: appKeys.length > 0 ? appKeys : ['non-secret-build-placeholder'],
     },
   };
 };
